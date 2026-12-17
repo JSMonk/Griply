@@ -30,7 +30,7 @@ let
   src = fetchFromGitHub {
     owner = "tw93";
     repo = "Pake";
-    rev = "v${version}";
+    rev = "V${version}";
     hash = lib.fakeHash;
   };
 
