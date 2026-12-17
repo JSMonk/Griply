@@ -2,19 +2,9 @@
 {
   lib,
   stdenv,
-  fetchFromGitHub,
-  fetchPnpmDeps,
-  rustPlatform,
-  nodejs_22,
-  pnpm,
-  rustc,
-  cargo,
-  pkg-config,
-  cmake,
-  gcc,
   autoPatchelfHook,
   wrapGAppsHook4,
-  pnpmConfigHook,
+  cacert,
   glib,
   glib-networking,
   gtk3,
@@ -25,23 +15,15 @@
 }:
 
 let
-  version = "3.22.0";
-
-  src = fetchFromGitHub {
-    owner = "tw93";
-    repo = "Pake";
-    rev = "V${version}";
-    hash = "sha256-3CgEqCnG3ECIiwQBOi4wxd9GW2hjyBYZkHo+j7JI9FM=";
-  };
-
   runtimeLibraries = [
     glib
     glib-networking
+    gsettings-desktop-schemas 
     gtk3
     webkitgtk_4_1
     libsoup_3
     openssl
-    (lib.getOutput "out" xz)
+    xz
   ];
 
 in
@@ -50,75 +32,37 @@ stdenv.mkDerivation {
   pname = "griply";
   version = "1.0.0";
 
-  inherit src;
+  src = ./binaries;
 
-  pnpmDeps = fetchPnpmDeps {
-    pname = "pake-cli";
-    inherit version src pnpm;
-
-    fetcherVersion = 5;
-    hash = "sha256-YOQ76IlWo24VKUyEGKmK0HFBngUNALqj221qOMeYXwo=";
-
-    installFlags = [
-      "--no-frozen-lockfile"
-      "--pm-on-fail=ignore"
-    ];
-};
-
-  cargoDeps = rustPlatform.fetchCargoVendor {
-    name = "griply-cargo-deps";
-    src = "${src}/src-tauri";
-    hash = "sha256-YOQ76IlWo24VKUyEGKmK0HFBngUNALqj221qOMeYXwo=";
-  };
+  dontUnpack = true;
+  dontBuild = true;
 
   nativeBuildInputs = [
-    nodejs_22
-    pnpm
-    rustc
-    cargo
-    pkg-config
-    cmake
-    gcc
-    pnpmConfigHook
-    rustPlatform.cargoSetupHook
     autoPatchelfHook
     wrapGAppsHook4
   ];
 
   buildInputs = runtimeLibraries;
 
-  cargoRoot = "src-tauri";
+  # GIO TLS support
+  GIO_EXTRA_MODULES = "${glib-networking}/lib/gio/modules";
 
-  LD_LIBRARY_PATH = lib.makeLibraryPath runtimeLibraries;
-
-  buildPhase = ''
-    runHook preBuild
-
-    export CARGO_TARGET_DIR="$TMPDIR/cargo-target"
-    export NO_UPDATE_NOTIFIER=1
-
-    pnpm exec pake \
-      https://app.griply.app \
-      --name Griply \
-      --no-bundle \
-      --icon ${./assets/icon.png}
-
-    runHook postBuild
-  '';
+  # System certificate bundle
+  SSL_CERT_FILE = "${cacert}/etc/ssl/certs/ca-bundle.crt";
 
   installPhase = ''
     runHook preInstall
 
-    mkdir -p $out/bin
-    mkdir -p $out/share/applications
-    mkdir -p $out/share/icons/hicolor/256x256/apps
+    mkdir -p "$out/bin"
+    mkdir -p "$out/share/applications"
+    mkdir -p "$out/share/icons/hicolor/256x256/apps"
 
-    install -Dm755 Griply-binary $out/bin/griply
+    install -Dm755 "$src/griply" "$out/bin/griply"
 
     install -Dm644 ${./assets/icon.png} \
-      $out/share/icons/hicolor/256x256/apps/griply.png
+      "$out/share/icons/hicolor/256x256/apps/griply.png"
 
-    cat > $out/share/applications/griply.desktop <<EOF
+    cat > "$out/share/applications/griply.desktop" <<EOF
     [Desktop Entry]
     Name=Griply
     Comment=Griply task manager
@@ -133,7 +77,7 @@ stdenv.mkDerivation {
   '';
 
   meta = {
-    description = "Griply desktop application packaged with Pake";
+    description = "Griply desktop application";
     homepage = "https://app.griply.app";
     license = lib.licenses.unfree;
     platforms = [ "x86_64-linux" "aarch64-linux" ];

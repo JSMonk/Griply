@@ -20,7 +20,7 @@
           };
         in {
           default = pkgs.callPackage ./package.nix {};
-          griply = pkgs.callPackage ./package.nix {};
+          griply = self.packages.${system}.default;
         }
       );
     };
