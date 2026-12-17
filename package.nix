@@ -31,7 +31,7 @@ let
     owner = "tw93";
     repo = "Pake";
     rev = "V${version}";
-    hash = lib.fakeHash;
+    hash = "sha256-3CgEqCnG3ECIiwQBOi4wxd9GW2hjyBYZkHo+j7JI9FM=";
   };
 
   runtimeLibraries = [
