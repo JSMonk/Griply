@@ -60,7 +60,7 @@ stdenv.mkDerivation {
     hash = "sha256-YOQ76IlWo24VKUyEGKmK0HFBngUNALqj221qOMeYXwo=";
 
     installFlags = [
-      #"--no-frozen-lockfile"
+      "--no-frozen-lockfile"
       "--pm-on-fail=ignore"
     ];
 };
