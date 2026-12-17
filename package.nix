@@ -6,7 +6,7 @@
   fetchPnpmDeps,
   rustPlatform,
   nodejs_22,
-  pnpm_10,
+  pnpm,
   rustc,
   cargo,
   pkg-config,
@@ -22,17 +22,10 @@
   libsoup_3,
   openssl,
   xz,
-  writeText,
 }:
 
 let
   version = "3.22.0";
-
-  # Pake requires pnpm 10.26.2.
-  # Use Nixpkgs' pnpm 10 and synchronize Pake's version check.
-  pnpm = pnpm_10.override {
-    nodejs = nodejs_22;
-  };
 
   src = fetchFromGitHub {
     owner = "tw93";
@@ -53,13 +46,12 @@ let
 
 in
 
-stdenv.mkDerivation (finalAttrs: {
+stdenv.mkDerivation {
   pname = "griply";
   version = "1.0.0";
 
   inherit src;
 
-  # Download all Pake npm dependencies beforehand.
   pnpmDeps = fetchPnpmDeps {
     pname = "pake-cli";
     inherit version src pnpm;
@@ -68,7 +60,6 @@ stdenv.mkDerivation (finalAttrs: {
     hash = lib.fakeHash;
   };
 
-  # Download all Rust dependencies beforehand.
   cargoDeps = rustPlatform.fetchCargoVendor {
     name = "griply-cargo-deps";
     src = "${src}/src-tauri";
@@ -83,28 +74,15 @@ stdenv.mkDerivation (finalAttrs: {
     pkg-config
     cmake
     gcc
-
     pnpmConfigHook
     rustPlatform.cargoSetupHook
-
     autoPatchelfHook
     wrapGAppsHook4
   ];
 
   buildInputs = runtimeLibraries;
 
-  # Cargo project lives inside Pake's source.
   cargoRoot = "src-tauri";
-
-  # Pake checks the installed pnpm version.
-  # Synchronize its embedded version with Nixpkgs' pnpm.
-  postPatch = ''
-    substituteInPlace package.json \
-      --replace-fail 'pnpm@10.26.2' 'pnpm@${pnpm.version}'
-
-    substituteInPlace dist/cli.js \
-      --replace-fail 'pnpm@10.26.2' 'pnpm@${pnpm.version}'
-  '';
 
   LD_LIBRARY_PATH = lib.makeLibraryPath runtimeLibraries;
 
@@ -128,7 +106,7 @@ stdenv.mkDerivation (finalAttrs: {
 
     mkdir -p $out/bin
     mkdir -p $out/share/applications
-    mkdir -p $out/share/icons/hicolor/scalable/apps
+    mkdir -p $out/share/icons/hicolor/256x256/apps
 
     install -Dm755 Griply-binary $out/bin/griply
 
@@ -156,5 +134,5 @@ stdenv.mkDerivation (finalAttrs: {
     platforms = [ "x86_64-linux" "aarch64-linux" ];
     mainProgram = "griply";
   };
-})
+}
 
