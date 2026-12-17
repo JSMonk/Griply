@@ -57,13 +57,13 @@ stdenv.mkDerivation {
     inherit version src pnpm;
 
     fetcherVersion = 5;
-    hash = lib.fakeHash;
-  };
+    hash = "sha256-YOQ76IlWo24VKUyEGKmK0HFBngUNALqj221qOMeYXwo=";
+};
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     name = "griply-cargo-deps";
     src = "${src}/src-tauri";
-    hash = lib.fakeHash;
+    hash = "sha256-YOQ76IlWo24VKUyEGKmK0HFBngUNALqj221qOMeYXwo=";
   };
 
   nativeBuildInputs = [
