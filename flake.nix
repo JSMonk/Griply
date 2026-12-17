@@ -1,6 +1,5 @@
-
 {
-  description = "Griply desktop application packaged with Pake";
+  description = "Griply packaged with Pake";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -10,19 +9,14 @@
         "x86_64-linux"
         "aarch64-linux"
       ];
-
-      forAllSystems = nixpkgs.lib.genAttrs systems;
-    in
-    {
-      packages = forAllSystems (system:
+    in {
+      packages = nixpkgs.lib.genAttrs systems (system:
         let
-          pkgs = import nixpkgs { inherit system; };
-        in
-        {
+          pkgs = nixpkgs.legacyPackages.${system};
+        in {
           default = pkgs.callPackage ./package.nix {};
           griply = pkgs.callPackage ./package.nix {};
         }
       );
     };
 }
-
