@@ -58,6 +58,11 @@ stdenv.mkDerivation {
 
     fetcherVersion = 5;
     hash = "sha256-YOQ76IlWo24VKUyEGKmK0HFBngUNALqj221qOMeYXwo=";
+
+    installFlags = [
+      #"--no-frozen-lockfile"
+      "--pm-on-fail=ignore"
+    ];
 };
 
   cargoDeps = rustPlatform.fetchCargoVendor {
@@ -85,9 +90,6 @@ stdenv.mkDerivation {
   cargoRoot = "src-tauri";
 
   LD_LIBRARY_PATH = lib.makeLibraryPath runtimeLibraries;
-
-  # Ignore the project's pinned pnpm version.
-  pnpm_config_pm_on_fail = "ignore";
 
   buildPhase = ''
     runHook preBuild
