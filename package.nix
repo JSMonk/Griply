@@ -56,12 +56,12 @@ stdenv.mkDerivation {
 
     mkdir -p "$out/bin"
     mkdir -p "$out/share/applications"
-    mkdir -p "$out/share/icons/hicolor/256x256/apps"
+    mkdir -p "$out/share/icons/hicolor/32x32/apps"
 
     install -Dm755 "$src/griply" "$out/bin/griply"
 
     install -Dm644 ${./assets/icon.png} \
-      "$out/share/icons/hicolor/256x256/apps/griply.png"
+      "$out/share/icons/hicolor/32x32/apps/griply.png"
 
     cat > "$out/share/applications/griply.desktop" <<EOF
     [Desktop Entry]
