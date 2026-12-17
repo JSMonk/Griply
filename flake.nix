@@ -1,22 +1,21 @@
-{
-  description = "Griply packaged with Pake";
+outputs = { self, nixpkgs }:
+  let
+    systems = [ "x86_64-linux" "aarch64-linux" ];
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-
-  outputs = { self, nixpkgs }:
-    let
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-      ];
-    in {
-      packages = nixpkgs.lib.genAttrs systems (system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in {
-          default = pkgs.callPackage ./package.nix {};
-          griply = pkgs.callPackage ./package.nix {};
-        }
-      );
-    };
-}
+    forAllSystems = nixpkgs.lib.genAttrs systems;
+  in {
+    packages = forAllSystems (system:
+      let
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfreePredicate = pkg:
+            builtins.elem (nixpkgs.lib.getName pkg) [
+              "griply"
+            ];
+        };
+      in {
+        default = pkgs.callPackage ./package.nix {};
+        griply = pkgs.callPackage ./package.nix {};
+      }
+    );
+  };
