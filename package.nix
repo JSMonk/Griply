@@ -86,6 +86,9 @@ stdenv.mkDerivation {
 
   LD_LIBRARY_PATH = lib.makeLibraryPath runtimeLibraries;
 
+  # Ignore the project's pinned pnpm version.
+  pnpm_config_pm_on_fail = "ignore";
+
   buildPhase = ''
     runHook preBuild
 
