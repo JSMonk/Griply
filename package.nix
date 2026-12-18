@@ -66,7 +66,7 @@ stdenv.mkDerivation {
     cat > "$out/share/applications/griply.desktop" <<EOF
     [Desktop Entry]
     Name=Griply
-    Comment=Griply task manager
+    Comment=A planner that puts your goals first
     Exec=griply
     Terminal=false
     Type=Application
